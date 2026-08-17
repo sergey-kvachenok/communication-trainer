@@ -30,6 +30,30 @@ KEY_FALLBACKS = ["LLM_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY",
 _client = None
 
 
+def load_env(path: pathlib.Path = None):
+    """Read KEY=value lines from .env into os.environ.
+
+    .env is gitignored, so this is where your API key lives — never in
+    config.yaml, never in a shell rc file, never in a commit. Real environment
+    variables win, so `LLM_API_KEY=... python runner/pipeline.py build` still
+    overrides the file for a one-off.
+    """
+    path = path or ROOT / ".env"
+    if not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        v = v.strip().strip('"').strip("'")
+        if v:                                # blank placeholder != a key
+            os.environ.setdefault(k.strip(), v)
+
+
+load_env()
+
+
 def provider() -> str:
     return CONFIG.get("provider", "gemini").lower()
 
@@ -39,11 +63,13 @@ def api_key() -> str:
     for n in names:
         if n and os.environ.get(n):
             return os.environ[n]
+    want = CONFIG.get("api_key_env") or "LLM_API_KEY"
     raise RuntimeError(
-        "No API key found. Export one of: "
-        + ", ".join(x for x in dict.fromkeys(n for n in names if n))
-        + f"\n  e.g.  export {CONFIG.get('api_key_env') or 'LLM_API_KEY'}=..."
-        + f"\n  (config.yaml provider = {provider()})")
+        f"No API key found (config.yaml provider = {provider()}).\n"
+        f"  Put it in the gitignored .env file at the repo root:\n"
+        f"      {want}=your-key-here\n"
+        f"  Checked, in order: "
+        + ", ".join(dict.fromkeys(n for n in names if n)))
 
 
 def client():

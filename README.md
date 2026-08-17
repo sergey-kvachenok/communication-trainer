@@ -20,9 +20,14 @@ state trajectory, recording and analysis is a file in this folder.
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-export LLM_API_KEY=...                               # your key
+cp .env.example .env                                 # then paste your key into .env
 git init && git add -A && git commit -m "workflow v2 scaffold"
 ```
+
+**Your API key goes in `.env` and nowhere else.** That file is gitignored, so
+it cannot reach a remote even if you add one. Never put the key in
+`config.yaml` — that file IS committed. A real environment variable still wins
+over `.env` if you want a one-off: `LLM_API_KEY=... python runner/pipeline.py build`.
 
 `config.yaml` owns everything vendor-specific: which `provider:` (gemini,
 anthropic, or any OpenAI-compatible endpoint), which env var holds the key
