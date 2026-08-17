@@ -91,22 +91,22 @@ def run_phase(name, prompt_name, tier, inputs, out_path, subs=None,
 
 def ensure_codex(seed):
     CODEX.mkdir(parents=True, exist_ok=True)
-    run_phase("codex C1 universal", "codex-c1-universal", "mid", [],
+    run_phase("codex C1 universal", "codex-c1-universal", "codex", [],
               CODEX / "universal.md")
     c = seed["draws"]["culture"]
     tag = storage.slug(c["background"])
     bg = (f"{c['background']}, urban, born ~{2026 - seed['draws']['age']}s"
           + (", living in Poland" if c["migrant"] else ", Poland"))
-    run_phase("codex C2 culture", "codex-c2-culture", "cheap", [],
+    run_phase("codex C2 culture", "codex-c2-culture", "codex", [],
               CODEX / f"culture-{tag}.md", subs={"BACKGROUND": bg},
               search=True)
     slice_ = (f"{seed['draws']['occupation']['bucket']}, "
               f"{seed['draws']['age'] // 10 * 10}s, Warsaw")
-    run_phase("codex C3 texture", "codex-c3-texture", "cheap", [],
+    run_phase("codex C3 texture", "codex-c3-texture", "codex", [],
               CODEX / f"texture-{storage.slug(slice_)}.md",
               subs={"SLICE": slice_, "LANGS": "Polish and English"},
               search=True)
-    run_phase("codex C4 chemistry", "codex-c4-chemistry", "cheap", [],
+    run_phase("codex C4 chemistry", "codex-c4-chemistry", "codex", [],
               CODEX / f"chemistry-{tag}.md",
               subs={"CULTURE CONTEXT": bg}, search=True)
     return tag, storage.slug(slice_)

@@ -12,9 +12,13 @@ api_key_env: LLM_API_KEY
 # base_url:  https://openrouter.ai/api/v1   # only used by provider: openai
 
 models:
-  cheap: gemini-3.5-flash-lite    # mining, extraction, scanning
-  mid: gemini-3.6-flash           # synthesis, panel, actor
+  cheap: gemini-3.5-flash-lite    # per-character research (R1, R2) — re-runnable
+  mid: gemini-3.6-flash           # panel, synthesis, actor
   strong: gemini-3.1-pro-preview  # integration, critic, analyzer, session state
+  # The codex is built ONCE and reused by every character ever built. A weak
+  # model here poisons every downstream character permanently, and it is the
+  # cheapest artifact in the system (~4 calls). Never economise on this tier.
+  codex: gemini-3.1-pro-preview
 
 # Reasoning tokens count against the output budget on Gemini 3.x, so these are
 # well above what the visible text needs. Lower them if you switch providers.

@@ -102,6 +102,14 @@ def call(tier: str, system: str, messages, search: bool = False,
         try:
             return fn(model, system, msgs, max_tokens, search)
         except Exception as e:
+            if "limit: 0" in str(e).lower():
+                raise RuntimeError(
+                    f"Tier '{tier}' -> model '{model}' is not available on this "
+                    f"key's plan: the API reports a quota of 0.\n"
+                    f"  Fix: enable billing for the key's project, or point "
+                    f"'{tier}' at a model with free quota in config.yaml.\n"
+                    f"  Check what your key can reach: python runner/llm.py models"
+                ) from None
             if i == attempts - 1 or not _transient(e):
                 raise
             wait = min(60, 4 * 2 ** i)
@@ -111,11 +119,18 @@ def call(tier: str, system: str, messages, search: bool = False,
 
 
 def _transient(e) -> bool:
-    """Rate limits / overload / transport hiccups are worth another try."""
+    """Rate limits / overload / transport hiccups are worth another try.
+
+    A quota of *zero* is not: it means this key's plan cannot call this model
+    at all (e.g. Pro models have no free-tier allowance), so backing off just
+    wastes minutes before the same failure. Fail fast on those instead.
+    """
+    s = f"{type(e).__name__} {e}".lower()
+    if "limit: 0" in s:
+        return False
     code = getattr(e, "code", None) or getattr(e, "status_code", None)
     if code in (408, 409, 429, 500, 502, 503, 504):
         return True
-    s = f"{type(e).__name__} {e}".lower()
     return any(k in s for k in (
         "429", "rate limit", "resource_exhausted", "quota", "overloaded",
         "unavailable", "503", "500", "timeout", "timed out", "connection"))
