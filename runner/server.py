@@ -102,7 +102,7 @@ def start(req: StartReq):
     layer1 = {k: v for k, v in card.items() if k != "layer2_life_state"}
     actor = storage.prompt("actor")
     for k, v in {
-        "NAME": card.get("identity", {}).get("name", "the character"),
+        "NAME": storage.identity(card).get("name", "the character"),
         "SCENARIO": req.scenario, "DAYTIME": req.daytime, "MODE": req.mode,
         "LANGUAGE": req.language, "STATE_RULES": state_rules(),
         "CARD_LAYER1": json.dumps(layer1, ensure_ascii=False),

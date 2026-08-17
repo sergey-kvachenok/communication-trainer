@@ -31,15 +31,21 @@ def new_character_dir(name_hint: str = "unnamed") -> pathlib.Path:
     (d / "sessions").mkdir(exist_ok=True)
     return d
 
+def identity(card: dict) -> dict:
+    """Assembly nests identity under layer1; tolerate a top-level one too."""
+    return (card.get("layer1", {}).get("identity")
+            or card.get("identity") or {})
+
+
 def characters():
     out = []
     for d in sorted(CHARS.glob("[0-9]*")):
         card = d / "card.json"
         if card.exists():
-            c = json.loads(card.read_text())
+            i = identity(json.loads(card.read_text()))
             out.append({"id": d.name,
-                        "name": c.get("identity", {}).get("name", d.name),
-                        "age": c.get("identity", {}).get("age")})
+                        "name": i.get("name", d.name),
+                        "age": i.get("age")})
     return out
 
 def new_session_dir(char_dir: pathlib.Path) -> pathlib.Path:

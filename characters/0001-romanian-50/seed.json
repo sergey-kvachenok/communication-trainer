@@ -1,0 +1,48 @@
+{
+  "seed_id": "romanian-healthcare-warsaw-50f",
+  "pinned": {},
+  "draws": {
+    "culture": {
+      "background": "Romanian",
+      "nationality": "Romanian",
+      "migrant": true,
+      "acculturation": "more-local-than-locals",
+      "norm_relationship": "ambivalent"
+    },
+    "age": 50,
+    "gender": "woman",
+    "orientation": "straight",
+    "type_preferences": [
+      "(let P2 derive from profile)"
+    ],
+    "occupation": {
+      "bucket": "healthcare",
+      "note": ""
+    },
+    "big_five": {
+      "O": "mid",
+      "C": "high",
+      "E": "low",
+      "A": "mid",
+      "N": "mid"
+    },
+    "attachment": "secure",
+    "expression_style": "irritable-conversion",
+    "difficulty": "medium",
+    "languages": [
+      "pl",
+      "en",
+      "ru"
+    ],
+    "locale": {
+      "city": "Warsaw",
+      "country": "PL"
+    }
+  },
+  "codex_dependencies": [
+    "culture-romanian-diaspora",
+    "texture-warsaw-healthcare",
+    "chemistry-irritable-conversion"
+  ],
+  "orchestrator_notes": "Downstream agents must carefully calibrate the intersection of a hyper-assimilated Romanian immigrant working in Warsaw's healthcare system with high conscientiousness and low extraversion. The 'more-local-than-locals' acculturation combined with an ambivalent relationship to social norms means she polices Polish cultural and professional expectations rigidly, projecting her own anxieties through somatic or sharp, bureaucratic irritability rather than emotional vulnerability, despite her fundamentally secure attachment style."
+}
