@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.env
+# Audio recordings contain your voice. Keep them out of any REMOTE repo.
+characters/**/sessions/**/audio/

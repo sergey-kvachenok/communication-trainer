@@ -1,0 +1,102 @@
+# Practice Room — conversation trainer POC (Stage 1)
+
+Voice-based practice conversations with psychologically realistic characters,
+plus honest coaching afterward. Single-user POC. The **git repo is the
+database**: every workflow version, prompt, character, session transcript,
+state trajectory, recording and analysis is a file in this folder.
+
+## Privacy first
+
+- Everything runs locally + direct calls to the Anthropic API with YOUR key.
+  No other network calls, no telemetry, no remotes.
+- `characters/**/sessions/**/audio/` contains your voice. It is gitignored by
+  default so recordings never reach a remote even if you add one later.
+- Do not add a remote until you decide to. `git init` alone gives you full
+  local versioning.
+
+## Setup (once)
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+export ANTHROPIC_API_KEY=sk-ant-...                  # your key
+git init && git add -A && git commit -m "workflow v2 scaffold"
+```
+
+Get a key: https://docs.claude.com/en/api/overview
+Model IDs live in `config.yaml` — update as new models release.
+
+## Build character #1
+
+```bash
+python runner/pipeline.py build
+```
+
+What happens (full spec: `workflow/workflow-v2.md`):
+1. **True random seed draws** (age, culture, occupation, Big Five,
+   attachment, expression style) — printed and written to the build log.
+   Pin fields: `python runner/pipeline.py build culture.background=Ukrainian age=34`
+2. **Lazy Codex** — universal physics, cultural profile, life-texture bank,
+   chemistry evidence built only if missing (cached in `codex/v1/`, reused by
+   every future character).
+3. Research (R1, R2 per language) -> psychologist panel (P1-P4 + chief) ->
+   synthesis (biography + pressure points, appearance, voice casting, state
+   engine) -> assembly (`card.json` + conflict log) -> adversarial critic.
+4. Every phase's output saves to `characters/0001-*/packs/` as produced.
+   **Rerunning skips existing files** — to redo a phase, delete its output
+   (and downstream files) and run build again.
+
+**Read `critique.md` before playing.** Apply PATCH verdicts by editing the
+guilty pack, deleting downstream artifacts, rerunning. Then commit.
+
+## Talk to them
+
+```bash
+uvicorn runner.server:app
+# open http://127.0.0.1:8000 in Chrome
+```
+
+- Pick character, scenario, language (en/pl), who opens, intensity (leave on
+  "dice decide" unless deliberately testing the charged case).
+- **Hold the round button (or Space) to talk.** Chrome transcribes you (its
+  speech recognition uses Google servers — needs internet); the character
+  answers in a synthesized voice. Typing always works.
+- The character's hidden state line `[[state ...]]` is stripped by the server
+  into `state-trajectory.json` — you never see it during play.
+- The character can genuinely leave. "End & debrief" runs the analyzer; the
+  coaching report is shown and saved.
+
+Session folder: `characters/<id>/sessions/<date-sNN>/` — transcript.md,
+state-trajectory.json, session-state.json (incl. the hidden chemistry roll),
+analysis.md, audio/.
+
+## The pilot loop (workflow-v2.md sections 13-14)
+
+1. Play >=3 sessions: honest / deliberately clumsy / deliberately pushy.
+2. After each, map least-real moments to the defect taxonomy (section 14) ->
+   which phase owns the fix.
+3. Patch prompts in `workflow/prompts/`, commit, rebuild or build character
+   #2. The factory improves run over run — that is the point of the POC.
+
+## Known POC limits
+
+- Browser TTS voice is generic — the casting sheet (Section B) is specced
+  for real TTS (e.g. ElevenLabs) next stage.
+- Sessions live in server memory + files; server restart = new session
+  (files persist).
+- Polish speech recognition in Chrome is decent but imperfect; the text box
+  is always there.
+
+## Layout
+
+```
+config.yaml                 model tiers (cheap/mid/strong) + languages
+workflow/workflow-v2.md     the full spec — source of truth
+workflow/prompts/*.md       every agent, one file each (edit these to evolve)
+codex/v1/                   evidence infrastructure (built lazily, reused)
+characters/<id>/            seed, packs/, card.json, critique, build-log,
+                            sessions/<sid>/ (transcript, states, audio, analysis)
+runner/pipeline.py          build command
+runner/server.py            localhost session server
+ui/index.html               the Practice Room page
+```

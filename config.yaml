@@ -1,0 +1,12 @@
+# Model routing per role tier. Update model IDs as new versions release:
+# https://docs.claude.com/en/api/overview
+api_key_env: ANTHROPIC_API_KEY
+models:
+  cheap: claude-haiku-4-5-20251001     # mining, extraction, scanning
+  mid: claude-sonnet-4-6               # synthesis, panel, actor
+  strong: claude-opus-4-8              # integration, critic, analyzer, session state
+max_tokens:
+  default: 4096
+  long: 8192
+languages: [pl, en]
+locale: "Warsaw, Poland"
