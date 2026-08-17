@@ -139,6 +139,15 @@ def _transient(e) -> bool:
 # --------------------------------------------------------------------- gemini
 def _gemini_client():
     from google import genai
+    v = CONFIG.get("vertex") or {}
+    if v.get("enabled"):
+        # Vertex authenticates with Application Default Credentials, not a key:
+        #     gcloud auth application-default login
+        # Same Gemini models, but billed as Google Cloud (so the $300 trial
+        # credit applies, unlike the AI Studio Gemini API) and covered by
+        # enterprise data terms.
+        return genai.Client(vertexai=True, project=v["project"],
+                            location=v.get("location", "global"))
     return genai.Client(api_key=api_key())
 
 
