@@ -264,8 +264,7 @@ if __name__ == "__main__":
             print(e)
             sys.exit(1)
         print("api key  = found")
-        for tier in ("cheap", "mid", "strong"):
-            model = CONFIG["models"][tier]
+        for tier, model in CONFIG["models"].items():
             try:
                 r = call(tier, "Reply with exactly: OK", "ping")
                 print(f"  {tier:6} {model:32} {r.strip()[:40]}")
