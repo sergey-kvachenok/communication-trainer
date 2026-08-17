@@ -1,0 +1,47 @@
+{
+  "seed_id": "warsaw-hospitality-bicultural-51m",
+  "pinned": {},
+  "draws": {
+    "culture": {
+      "background": "non-European",
+      "nationality": "non-European",
+      "migrant": true,
+      "acculturation": "bicultural",
+      "norm_relationship": "performs-publicly-lives-differently"
+    },
+    "age": 51,
+    "gender": "man",
+    "orientation": "straight",
+    "type_preferences": [
+      "(let P2 derive from profile)"
+    ],
+    "occupation": {
+      "bucket": "service/hospitality",
+      "note": ""
+    },
+    "big_five": {
+      "O": "low",
+      "C": "low",
+      "E": "high",
+      "A": "mid",
+      "N": "mid"
+    },
+    "attachment": "avoidant",
+    "expression_style": "concealment-behind-humor",
+    "difficulty": "medium",
+    "languages": [
+      "pl",
+      "en"
+    ],
+    "locale": {
+      "city": "Warsaw",
+      "country": "PL"
+    }
+  },
+  "codex_dependencies": [
+    "culture-non-european-bicultural-warsaw",
+    "texture-hospitality-service-humor-concealment",
+    "chemistry-avoidant-high-extraversion-mid-neuroticism"
+  ],
+  "orchestrator_notes": "Downstream agents must carefully navigate the paradox of a highly extraverted, service-oriented individual who uses charm and humor as a shield while maintaining an avoidant attachment style. Living a private life that diverges from his public performance in Warsaw requires balancing cultural adaptation with guarded personal boundaries, ensuring his humor feels protective rather than genuinely vulnerable."
+}

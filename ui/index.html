@@ -104,8 +104,9 @@
     <label>Time</label>
     <input type="text" id="daytime" value="Friday, around 9 pm">
     <label>Language</label>
-    <select id="language"><option value="en">English</option>
-      <option value="pl">Polski</option></select>
+    <select id="language"><option value="pl">Polski</option>
+      <option value="en">English</option>
+      <option value="ru">Русский</option></select>
     <label>Who opens</label>
     <select id="mode"><option value="user-opens">I open</option>
       <option value="character-opens">They open — I carry it</option></select>
@@ -135,6 +136,9 @@
 
 <script>
 const $ = id => document.getElementById(id);
+// Session language -> BCP-47 tag, used for both speech recognition and TTS.
+// Keep the keys in sync with `languages:` in config.yaml.
+const BCP47 = {pl:'pl-PL', en:'en-US', ru:'ru-RU'};
 let SID=null, TURN=0, media=null, recorder=null, chunks=[], rec=null, ended=false;
 
 fetch('/api/characters').then(r=>r.json()).then(cs=>{
@@ -152,7 +156,7 @@ function add(role, text){
 function speak(text){
   if(!$('tts').checked || !window.speechSynthesis) return;
   const u=new SpeechSynthesisUtterance(text);
-  u.lang = $('language').value==='pl' ? 'pl-PL' : 'en-US';
+  u.lang = BCP47[$('language').value] || 'en-US';
   const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith(u.lang));
   if(v) u.voice=v;
   speechSynthesis.speak(u);
@@ -202,7 +206,7 @@ function startTalk(){
       fetch(`/api/sessions/${SID}/audio?turn=${TURN+1}`,{method:'POST',body:f}); };
     recorder.start(); }
   if(SR){ rec=new SR();
-    rec.lang = $('language').value==='pl' ? 'pl-PL' : 'en-US';
+    rec.lang = BCP47[$('language').value] || 'en-US';
     rec.interimResults=true; let final='';
     rec.onresult=e=>{ let interim='';
       for(const res of e.results){ if(res.isFinal) final+=res[0].transcript;

@@ -21,7 +21,7 @@ class StartReq(BaseModel):
     character: str
     scenario: str = "a neighborhood bar"
     daytime: str = "Friday, around 9 pm"
-    language: str = "en"
+    language: str = "pl"
     mode: str = "user-opens"          # or "character-opens"
     intensity: str | None = None      # optional pin
 

@@ -19,9 +19,19 @@ OCCUPATIONS = [  # (bucket, weight) — realistic labor-force shape, tech small
     ("between jobs", 4), ("tech/IT", 4),
 ]
 CULTURES = [  # plausible Warsaw population mix (background, migrant?, weight)
-    (("Polish", False), 62), (("Ukrainian", True), 16),
-    (("Belarusian", True), 6), (("other European", True), 8),
-    (("non-European", True), 8),
+    # Every entry MUST be a concrete nationality, never a category. The codex
+    # is cached as culture-<slug(background)>.md and reused by every later
+    # character, so a bucket like "non-European" would freeze whichever single
+    # culture the first draw happened to resolve to.
+    # Weighted to the owner's practice priorities: Poles first, then Ukrainians,
+    # then other Europeans. Americans kept at a low weight for English practice.
+    (("Polish", False), 46),
+    (("Ukrainian", True), 20),
+    (("Belarusian", True), 7), (("Russian", True), 6),
+    (("Lithuanian", True), 3), (("Romanian", True), 3),
+    (("German", True), 4), (("Italian", True), 3),
+    (("Spanish", True), 2), (("French", True), 2),
+    (("British", True), 2), (("American", True), 2),
 ]
 ATTACHMENT = [("secure", 55), ("anxious", 20), ("avoidant", 23), ("fearful", 2)]
 EXPRESSION = [("concealment-behind-humor", 20), ("flattening/neutrality", 20),
@@ -54,7 +64,7 @@ def roll_seed(pinned: dict) -> dict:
         "attachment": wchoice(ATTACHMENT),
         "expression_style": wchoice(EXPRESSION),
         "difficulty": "medium",
-        "languages": ["pl", "en"],
+        "languages": list(llm.CONFIG["languages"]),
         "locale": {"city": "Warsaw", "country": "PL"},
     }
     draws["type_preferences"] = ["(let P2 derive from profile)"]
@@ -117,10 +127,11 @@ def build(pinned: dict):
     print(f"[seed draws] {json.dumps(draws, ensure_ascii=False)}")
     d = storage.new_character_dir(
         f"{draws['culture']['background']}-{draws['age']}")
-    storage.append_log(d, f"# Build log — {d.name}\n"
-                          f"Started {datetime.datetime.now():%Y-%m-%d %H:%M}\n"
-                          f"## Phase 0 literal draws\n"
-                          f"```json\n{json.dumps(draws, indent=2, ensure_ascii=False)}\n```")
+    if not (d / "seed.json").exists():   # a resumed build keeps its original dice
+        storage.append_log(d, f"# Build log — {d.name}\n"
+                              f"Started {datetime.datetime.now():%Y-%m-%d %H:%M}\n"
+                              f"## Phase 0 literal draws\n"
+                              f"```json\n{json.dumps(draws, indent=2, ensure_ascii=False)}\n```")
     seed_text = run_phase(
         "phase 0 seed", "seed", "cheap", [], d / "seed.json",
         subs={"DRAWS": json.dumps(draws, ensure_ascii=False),

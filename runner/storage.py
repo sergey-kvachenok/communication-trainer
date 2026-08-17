@@ -13,8 +13,20 @@ def slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 def new_character_dir(name_hint: str = "unnamed") -> pathlib.Path:
-    n = len(list(CHARS.glob("[0-9]*"))) + 1
-    d = CHARS / f"{n:04d}-{slug(name_hint)}"
+    """Directory for the character being built.
+
+    Reuses the newest INCOMPLETE character (no card.json) instead of starting a
+    fresh one, so rerunning `build` after a crash continues where it stopped —
+    which is what the README promises. Without this, every rerun allocated a new
+    number and re-rolled the dice, silently abandoning the half-built character.
+    """
+    existing = sorted(CHARS.glob("[0-9]*"))
+    if existing and not (existing[-1] / "card.json").exists():
+        d = existing[-1]
+        print(f"[resume] continuing incomplete character {d.name} "
+              f"(delete it to start fresh)")
+    else:
+        d = CHARS / f"{len(existing) + 1:04d}-{slug(name_hint)}"
     (d / "packs").mkdir(parents=True, exist_ok=True)
     (d / "sessions").mkdir(exist_ok=True)
     return d

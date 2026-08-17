@@ -39,5 +39,7 @@ max_tokens:
 
 retries: 4                        # transient errors (rate limit / overload)
 
-languages: [pl, en]
+# Session languages. One R2 speech-pattern research pass runs per language per
+# character, so each entry adds a build call. Must match the UI's options.
+languages: [pl, en, ru]
 locale: "Warsaw, Poland"
