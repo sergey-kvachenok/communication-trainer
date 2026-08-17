@@ -7,8 +7,9 @@ state trajectory, recording and analysis is a file in this folder.
 
 ## Privacy first
 
-- Everything runs locally + direct calls to the Anthropic API with YOUR key.
-  No other network calls, no telemetry, no remotes.
+- Everything runs locally + direct calls to ONE model provider with YOUR key
+  (which provider is your choice — see `config.yaml`). No other network calls,
+  no telemetry, no remotes.
 - `characters/**/sessions/**/audio/` contains your voice. It is gitignored by
   default so recordings never reach a remote even if you add one later.
 - Do not add a remote until you decide to. `git init` alone gives you full
@@ -19,12 +20,19 @@ state trajectory, recording and analysis is a file in this folder.
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-export ANTHROPIC_API_KEY=sk-ant-...                  # your key
+export LLM_API_KEY=...                               # your key
 git init && git add -A && git commit -m "workflow v2 scaffold"
 ```
 
-Get a key: https://docs.claude.com/en/api/overview
-Model IDs live in `config.yaml` — update as new models release.
+`config.yaml` owns everything vendor-specific: which `provider:` (gemini,
+anthropic, or any OpenAI-compatible endpoint), which env var holds the key
+(`api_key_env:`), and the model ID per tier. No code outside `runner/llm.py`
+names a provider, so switching is a config edit.
+
+```bash
+python runner/llm.py models    # model IDs your key can actually reach
+python runner/llm.py check     # smoke-test the key + all three tiers
+```
 
 ## Build character #1
 
@@ -90,7 +98,8 @@ analysis.md, audio/.
 ## Layout
 
 ```
-config.yaml                 model tiers (cheap/mid/strong) + languages
+config.yaml                 provider, key env var, model tiers, languages
+runner/llm.py               the only file that knows a provider's SDK
 workflow/workflow-v2.md     the full spec — source of truth
 workflow/prompts/*.md       every agent, one file each (edit these to evolve)
 codex/v1/                   evidence infrastructure (built lazily, reused)

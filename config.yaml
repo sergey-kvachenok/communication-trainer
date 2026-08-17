@@ -1,12 +1,28 @@
-# Model routing per role tier. Update model IDs as new versions release:
-# https://docs.claude.com/en/api/overview
-api_key_env: ANTHROPIC_API_KEY
+# Provider + model routing. Everything vendor-specific lives in this file;
+# no code elsewhere names a company.
+#
+#   provider: gemini | anthropic | openai   (openai = any OpenAI-compatible API)
+#   api_key_env: whatever env var holds your key
+#
+# Verify the model IDs your key can actually reach:  python runner/llm.py models
+# Smoke-test all three tiers:                        python runner/llm.py check
+
+provider: gemini
+api_key_env: LLM_API_KEY
+# base_url:  https://openrouter.ai/api/v1   # only used by provider: openai
+
 models:
-  cheap: claude-haiku-4-5-20251001     # mining, extraction, scanning
-  mid: claude-sonnet-4-6               # synthesis, panel, actor
-  strong: claude-opus-4-8              # integration, critic, analyzer, session state
+  cheap: gemini-3.5-flash-lite    # mining, extraction, scanning
+  mid: gemini-3.6-flash           # synthesis, panel, actor
+  strong: gemini-3.1-pro-preview  # integration, critic, analyzer, session state
+
+# Reasoning tokens count against the output budget on Gemini 3.x, so these are
+# well above what the visible text needs. Lower them if you switch providers.
 max_tokens:
-  default: 4096
-  long: 8192
+  default: 8192
+  long: 32768
+
+retries: 4                        # transient errors (rate limit / overload)
+
 languages: [pl, en]
 locale: "Warsaw, Poland"
