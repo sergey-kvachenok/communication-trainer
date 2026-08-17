@@ -36,8 +36,15 @@ names a provider, so switching is a config edit.
 
 ```bash
 python runner/llm.py models    # model IDs your key can actually reach
-python runner/llm.py check     # smoke-test the key + all three tiers
+python runner/llm.py check     # smoke-test the key + every configured tier
 ```
+
+Tiers: `cheap` (per-character research), `mid` (panel, synthesis, live actor),
+`strong` (chief psychologist, assembly, critic, analyzer, session state), and
+`codex`. **The codex tier is special** — its four files are built once and
+reused by every character ever built, so a weak model there poisons everything
+downstream permanently. It is also the cheapest thing in the system (~4 calls).
+Never economise on it.
 
 ## Build character #1
 
@@ -57,7 +64,14 @@ What happens (full spec: `workflow/workflow-v2.md`):
    engine) -> assembly (`card.json` + conflict log) -> adversarial critic.
 4. Every phase's output saves to `characters/0001-*/packs/` as produced.
    **Rerunning skips existing files** — to redo a phase, delete its output
-   (and downstream files) and run build again.
+   (and downstream files) and run build again. If the previous character has
+   no `card.json` it is treated as incomplete and *resumed* (original dice
+   kept); delete its folder to force a fresh roll.
+
+Character nationalities must stay **concrete** in `CULTURES` (`pipeline.py`).
+The codex is cached as `culture-<nationality>.md`, so a category like
+"non-European" would freeze whichever culture the first draw resolved to and
+silently mislabel every later character that rolled it.
 
 **Read `critique.md` before playing.** Apply PATCH verdicts by editing the
 guilty pack, deleting downstream artifacts, rerunning. Then commit.
